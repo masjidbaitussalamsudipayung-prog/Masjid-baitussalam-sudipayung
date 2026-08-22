@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Informasi Masjid Baitussalam",
+  "description": "Website terpadu Masjid Baitussalam Sudipayung dengan Jadwal Shalat, Laporan Keuangan Transparan, Donasi Online, Manajemen Jamaah, dan Portal Pengurus DKM.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -129,7 +129,31 @@ export const MosqueProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Load initial from local storage or default
   const [profile, setProfile] = useState<MosqueProfile>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.PROFILE);
-    return saved ? JSON.parse(saved) : INITIAL_MOSQUE_PROFILE;
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        // If profile was initialized with old Semarang coordinates or default, update to Kendal
+        const isOldCoordinates = !parsed.coordinates || (parsed.coordinates.lat === -7.025 && parsed.coordinates.lng === 110.428);
+        return {
+          ...INITIAL_MOSQUE_PROFILE,
+          ...parsed,
+          kecamatan: parsed.kecamatan && parsed.kecamatan !== 'Sudipayung' && parsed.kecamatan !== 'Kec. Sudipayung' ? parsed.kecamatan : 'Kec. Ngampel',
+          kota: parsed.kota && !parsed.kota.includes('Semarang') ? parsed.kota : 'Kabupaten Kendal, Jawa Tengah',
+          kodePos: parsed.kodePos && parsed.kodePos !== '50552' ? parsed.kodePos : '51357',
+          coordinates: isOldCoordinates ? INITIAL_MOSQUE_PROFILE.coordinates : parsed.coordinates,
+          prayerSettings: {
+            ...INITIAL_MOSQUE_PROFILE.prayerSettings,
+            ...(parsed.prayerSettings || {}),
+            locationLabel: parsed.prayerSettings?.locationLabel?.includes('Semarang') 
+              ? INITIAL_MOSQUE_PROFILE.prayerSettings.locationLabel 
+              : (parsed.prayerSettings?.locationLabel || INITIAL_MOSQUE_PROFILE.prayerSettings.locationLabel),
+          }
+        };
+      } catch (e) {
+        return INITIAL_MOSQUE_PROFILE;
+      }
+    }
+    return INITIAL_MOSQUE_PROFILE;
   });
 
   const [dkmStaff, setDkmStaff] = useState<DKMStaff[]>(() => {

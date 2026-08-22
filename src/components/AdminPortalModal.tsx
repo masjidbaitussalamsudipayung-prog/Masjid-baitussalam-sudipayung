@@ -123,10 +123,28 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
   const [profName, setProfName] = useState(profile.name);
   const [profTagline, setProfTagline] = useState(profile.tagline);
   const [profAddress, setProfAddress] = useState(profile.address);
+  const [profKelurahan, setProfKelurahan] = useState(profile.kelurahan || 'Sudipayung');
+  const [profKecamatan, setProfKecamatan] = useState(profile.kecamatan || 'Kec. Ngampel');
+  const [profKota, setProfKota] = useState(profile.kota || 'Kabupaten Kendal, Jawa Tengah');
+  const [profKodePos, setProfKodePos] = useState(profile.kodePos || '51357');
   const [profPhone, setProfPhone] = useState(profile.phone);
   const [profEmail, setProfEmail] = useState(profile.email);
   const [profCapacity, setProfCapacity] = useState(profile.capacity);
   const [profEstablished, setProfEstablished] = useState(profile.establishedYear);
+  const [profLat, setProfLat] = useState<number>(profile.coordinates?.lat ?? -6.9585);
+  const [profLng, setProfLng] = useState<number>(profile.coordinates?.lng ?? 110.2052);
+  const [profTimezone, setProfTimezone] = useState<number>(profile.prayerSettings?.timezone ?? 7);
+  const [profIhtiyat, setProfIhtiyat] = useState<number>(profile.prayerSettings?.ihtiyatMinutes ?? 2);
+  const [profQrisNmid, setProfQrisNmid] = useState(profile.qris?.nmid || 'ID1020038891044');
+  const [profQrisMerchant, setProfQrisMerchant] = useState(profile.qris?.merchantName || 'MASJID BAITUSSALAM');
+  const [profBankAccounts, setProfBankAccounts] = useState(
+    profile.bankAccounts || [
+      { id: 'acc-1', bankName: 'Bank Syariah Indonesia (BSI)', accountNumber: '7145009988', accountHolder: 'Masjid Baitussalam Sudipayung', category: 'Kas Utama' as const },
+      { id: 'acc-2', bankName: 'Bank Central Asia (BCA)', accountNumber: '2468135790', accountHolder: 'DKM Baitussalam Sudipayung', category: 'Pembangunan' as const },
+      { id: 'acc-3', bankName: 'Bank Mandiri', accountNumber: '1370098765432', accountHolder: 'Masjid Baitussalam Sudipayung', category: 'Zakat & Yatim' as const },
+      { id: 'acc-4', bankName: 'Bank Rakyat Indonesia (BRI)', accountNumber: '0123-01-004455-50-8', accountHolder: 'Masjid Baitussalam', category: 'Ambulance' as const }
+    ]
+  );
 
   // Form States: Finance
   const [finType, setFinType] = useState<'pemasukan' | 'pengeluaran'>('pemasukan');
@@ -203,12 +221,34 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
       name: profName.trim(),
       tagline: profTagline.trim(),
       address: profAddress.trim(),
+      kelurahan: profKelurahan.trim(),
+      kecamatan: profKecamatan.trim(),
+      kota: profKota.trim(),
+      kodePos: profKodePos.trim(),
       phone: profPhone.trim(),
       email: profEmail.trim(),
       capacity: Number(profCapacity),
       establishedYear: Number(profEstablished),
+      coordinates: {
+        lat: Number(profLat),
+        lng: Number(profLng),
+      },
+      prayerSettings: {
+        timezone: Number(profTimezone),
+        ihtiyatMinutes: Number(profIhtiyat),
+        fajrAngle: 20.0,
+        ishaAngle: 18.0,
+        locationLabel: `${profName.trim()} (${profKelurahan.trim()})`,
+      },
+      qris: {
+        merchantName: profQrisMerchant.trim(),
+        nmid: profQrisNmid.trim(),
+        imageUrl: profile.qris?.imageUrl || 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600&auto=format&fit=crop&q=80',
+        description: 'Mendukung semua pembayaran e-wallet & M-Banking.',
+      },
+      bankAccounts: profBankAccounts,
     });
-    showToast('Profil masjid berhasil disimpan dan diperbarui di website!');
+    showToast('Profil masjid, koordinat shalat, & rekening berhasil diperbarui!');
   };
 
   const handleAddFinancial = (e: React.FormEvent) => {
@@ -1864,98 +1904,321 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
               {/* TAB: PROFIL WEBSITE */}
               {/* ========================================================= */}
               {activeTab === 'profile' && (
-                <div className="max-w-3xl space-y-6">
+                <div className="max-w-4xl space-y-6">
                   <div className="p-5 sm:p-6 rounded-2xl bg-slate-950 border border-slate-800">
                     <h3 className="font-extrabold text-sm text-white mb-4 flex items-center space-x-2">
                       <Building className="w-4 h-4 text-emerald-400" />
-                      <span>Identitas & Informasi Umum Masjid</span>
+                      <span>Identitas, Lokasi Shalat & Rekening Bank Masjid</span>
                     </h3>
 
-                    <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1.5">Nama Masjid *</label>
-                          <input
-                            type="text"
-                            required
-                            value={profName}
-                            onChange={(e) => setProfName(e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white"
-                          />
+                    <form onSubmit={handleSaveProfile} className="space-y-6 text-xs">
+                      
+                      {/* Section 1: Info Umum */}
+                      <div className="space-y-3">
+                        <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider border-b border-slate-800 pb-1">
+                          1. Informasi Dasar & Kontak
+                        </h4>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Nama Masjid *</label>
+                            <input
+                              type="text"
+                              required
+                              value={profName}
+                              onChange={(e) => setProfName(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Tagline / Slogan</label>
+                            <input
+                              type="text"
+                              value={profTagline}
+                              onChange={(e) => setProfTagline(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                            />
+                          </div>
                         </div>
 
                         <div>
-                          <label className="block font-bold text-slate-300 mb-1.5">Tagline / Slogan</label>
+                          <label className="block font-bold text-slate-300 mb-1.5">Alamat Lengkap Masjid</label>
                           <input
                             type="text"
-                            value={profTagline}
-                            onChange={(e) => setProfTagline(e.target.value)}
+                            value={profAddress}
+                            onChange={(e) => setProfAddress(e.target.value)}
                             className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
                           />
                         </div>
-                      </div>
 
-                      <div>
-                        <label className="block font-bold text-slate-300 mb-1.5">Alamat Lengkap Masjid</label>
-                        <input
-                          type="text"
-                          value={profAddress}
-                          onChange={(e) => setProfAddress(e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1.5">No. Kontak / WhatsApp Layanan</label>
-                          <input
-                            type="text"
-                            value={profPhone}
-                            onChange={(e) => setProfPhone(e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
-                          />
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Kelurahan / Desa</label>
+                            <input
+                              type="text"
+                              value={profKelurahan}
+                              onChange={(e) => setProfKelurahan(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Kecamatan</label>
+                            <input
+                              type="text"
+                              value={profKecamatan}
+                              onChange={(e) => setProfKecamatan(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Kota / Kabupaten</label>
+                            <input
+                              type="text"
+                              value={profKota}
+                              onChange={(e) => setProfKota(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Kode Pos</label>
+                            <input
+                              type="text"
+                              value={profKodePos}
+                              onChange={(e) => setProfKodePos(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono"
+                            />
+                          </div>
                         </div>
 
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1.5">Email Resmi</label>
-                          <input
-                            type="email"
-                            value={profEmail}
-                            onChange={(e) => setProfEmail(e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
-                          />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">No. WhatsApp Layanan</label>
+                            <input
+                              type="text"
+                              value={profPhone}
+                              onChange={(e) => setProfPhone(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Email Resmi</label>
+                            <input
+                              type="email"
+                              value={profEmail}
+                              onChange={(e) => setProfEmail(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                            />
+                          </div>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1.5">Kapasitas Jamaah (Orang)</label>
-                          <input
-                            type="number"
-                            value={profCapacity}
-                            onChange={(e) => setProfCapacity(Number(e.target.value))}
-                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
-                          />
+                      {/* Section 2: Koordinat & Hisab Shalat */}
+                      <div className="space-y-3 pt-3 border-t border-slate-800">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                            2. Koordinat & Normalisasi Jam Shalat
+                          </h4>
+                          <span className="text-[10px] text-slate-400">Hisab Kemenag RI</span>
                         </div>
 
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1.5">Tahun Berdiri</label>
-                          <input
-                            type="number"
-                            value={profEstablished}
-                            onChange={(e) => setProfEstablished(Number(e.target.value))}
-                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
-                          />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Latitude (Lintang)</label>
+                            <input
+                              type="number"
+                              step="0.000001"
+                              value={profLat}
+                              onChange={(e) => setProfLat(Number(e.target.value))}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Longitude (Bujur)</label>
+                            <input
+                              type="number"
+                              step="0.000001"
+                              value={profLng}
+                              onChange={(e) => setProfLng(Number(e.target.value))}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Quick Presets for Coordinate */}
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          <span className="text-[11px] text-slate-400 font-semibold mr-1">Preset Koordinat:</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfLat(-6.9585);
+                              setProfLng(110.2052);
+                            }}
+                            className="px-2.5 py-1 bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 rounded-lg text-[11px] font-bold border border-emerald-700/50"
+                          >
+                            Sudipayung, Kendal (-6.958, 110.205)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfLat(-6.922);
+                              setProfLng(110.204);
+                            }}
+                            className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium border border-slate-700"
+                          >
+                            Kota Kendal
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfLat(-6.993);
+                              setProfLng(110.420);
+                            }}
+                            className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium border border-slate-700"
+                          >
+                            Kota Semarang
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfLat(-6.908);
+                              setProfLng(109.731);
+                            }}
+                            className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-medium border border-slate-700"
+                          >
+                            Batang / Pekalongan
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Zona Waktu</label>
+                            <select
+                              value={profTimezone}
+                              onChange={(e) => setProfTimezone(Number(e.target.value))}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                            >
+                              <option value={7}>WIB (UTC+7)</option>
+                              <option value={8}>WITA (UTC+8)</option>
+                              <option value={9}>WIT (UTC+9)</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Koreksi Waktu Ihtiyat (Menit)</label>
+                            <input
+                              type="number"
+                              value={profIhtiyat}
+                              onChange={(e) => setProfIhtiyat(Number(e.target.value))}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
+                            />
+                          </div>
                         </div>
                       </div>
 
-                      <button
-                        type="submit"
-                        className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition cursor-pointer flex items-center space-x-2"
-                      >
-                        <Save className="w-4 h-4" />
-                        <span>Simpan Pembaruan Profil Website</span>
-                      </button>
+                      {/* Section 3: Rekening Bank & QRIS */}
+                      <div className="space-y-3 pt-3 border-t border-slate-800">
+                        <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                          3. Rekening Bank Resmi & QRIS Donasi
+                        </h4>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">Nama Merchant QRIS</label>
+                            <input
+                              type="text"
+                              value={profQrisMerchant}
+                              onChange={(e) => setProfQrisMerchant(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-bold text-slate-300 mb-1.5">NMID QRIS</label>
+                            <input
+                              type="text"
+                              value={profQrisNmid}
+                              onChange={(e) => setProfQrisNmid(e.target.value)}
+                              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        {/* List Bank Accounts */}
+                        <div className="space-y-3 pt-1">
+                          <p className="text-[11px] font-bold text-slate-300">Daftar Rekening Bank yang Ditampilkan:</p>
+                          <div className="space-y-2.5">
+                            {profBankAccounts.map((acc, index) => (
+                              <div key={acc.id} className="p-3 bg-slate-900 border border-slate-800 rounded-xl grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                                <div>
+                                  <label className="block text-[10px] text-slate-400 mb-0.5">Nama Bank</label>
+                                  <input
+                                    type="text"
+                                    value={acc.bankName}
+                                    onChange={(e) => {
+                                      const updated = [...profBankAccounts];
+                                      updated[index] = { ...updated[index], bankName: e.target.value };
+                                      setProfBankAccounts(updated);
+                                    }}
+                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] text-slate-400 mb-0.5">No. Rekening</label>
+                                  <input
+                                    type="text"
+                                    value={acc.accountNumber}
+                                    onChange={(e) => {
+                                      const updated = [...profBankAccounts];
+                                      updated[index] = { ...updated[index], accountNumber: e.target.value };
+                                      setProfBankAccounts(updated);
+                                    }}
+                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] text-slate-400 mb-0.5">Atas Nama (a.n.)</label>
+                                  <input
+                                    type="text"
+                                    value={acc.accountHolder}
+                                    onChange={(e) => {
+                                      const updated = [...profBankAccounts];
+                                      updated[index] = { ...updated[index], accountHolder: e.target.value };
+                                      setProfBankAccounts(updated);
+                                    }}
+                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] text-slate-400 mb-0.5">Kategori / Pos</label>
+                                  <input
+                                    type="text"
+                                    value={acc.category}
+                                    onChange={(e) => {
+                                      const updated = [...profBankAccounts];
+                                      updated[index] = { ...updated[index], category: e.target.value as any };
+                                      setProfBankAccounts(updated);
+                                    }}
+                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          type="submit"
+                          className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition cursor-pointer flex items-center space-x-2"
+                        >
+                          <Save className="w-4 h-4" />
+                          <span>Simpan Seluruh Pembaruan Profil & Lokasi</span>
+                        </button>
+                      </div>
                     </form>
                   </div>
                 </div>

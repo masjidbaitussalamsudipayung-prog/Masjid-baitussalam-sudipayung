@@ -15,18 +15,18 @@ import {
 export const INITIAL_MOSQUE_PROFILE: MosqueProfile = {
   name: 'Masjid Baitussalam',
   tagline: 'Pusat Ibadah, Pembinaan Ummat & Kemandirian Sosial',
-  subTitle: 'Sudipayung - Terbuka, Transparan & Berkeadaban',
-  address: 'Jl. Sudipayung Raya No. 45, RT 03 / RW 04, Sudipayung',
-  rtRw: 'RT 03 / RW 04',
+  subTitle: 'Sudipayung, Kendal - Terbuka, Transparan & Berkeadaban',
+  address: 'Desa Sudipayung, RT 02 / RW 01, Kec. Ngampel',
+  rtRw: 'RT 02 / RW 01',
   kelurahan: 'Sudipayung',
-  kecamatan: 'Kec. Sudipayung',
-  kota: 'Kabupaten Semarang, Jawa Tengah',
-  kodePos: '50552',
+  kecamatan: 'Kec. Ngampel',
+  kota: 'Kabupaten Kendal, Jawa Tengah',
+  kodePos: '51357',
   email: 'masjidbaitussalamsudipayung@gmail.com',
   whatsapp: '+6281234567890',
   youtubeUrl: 'https://youtube.com/@masjidbaitussalamsudipayung',
   instagramUrl: 'https://instagram.com/masjidbaitussalam.sudipayung',
-  coordinates: { lat: -7.025, lng: 110.428 },
+  coordinates: { lat: -6.9585, lng: 110.2052 },
   capacity: 1200,
   establishedYear: 1994,
   facilities: [
@@ -39,7 +39,50 @@ export const INITIAL_MOSQUE_PROFILE: MosqueProfile = {
     'Parkir Luas & Keamanan CCTV 24 Jam',
     'Studio Live Streaming & Sound System Akustik',
     'Dapur Umum & Posko Tanggap Bencana'
-  ]
+  ],
+  bankAccounts: [
+    {
+      id: 'acc-1',
+      bankName: 'Bank Syariah Indonesia (BSI)',
+      accountNumber: '7145009988',
+      accountHolder: 'Masjid Baitussalam Sudipayung',
+      category: 'Kas Utama'
+    },
+    {
+      id: 'acc-2',
+      bankName: 'Bank Central Asia (BCA)',
+      accountNumber: '2468135790',
+      accountHolder: 'DKM Baitussalam Sudipayung',
+      category: 'Pembangunan'
+    },
+    {
+      id: 'acc-3',
+      bankName: 'Bank Mandiri',
+      accountNumber: '1370098765432',
+      accountHolder: 'Masjid Baitussalam Sudipayung',
+      category: 'Zakat & Yatim'
+    },
+    {
+      id: 'acc-4',
+      bankName: 'Bank Rakyat Indonesia (BRI)',
+      accountNumber: '0123-01-004455-50-8',
+      accountHolder: 'Masjid Baitussalam',
+      category: 'Ambulance'
+    }
+  ],
+  qris: {
+    merchantName: 'MASJID BAITUSSALAM SUDIPAYUNG',
+    nmid: 'ID1020038891044',
+    imageUrl: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=600&auto=format&fit=crop&q=80',
+    description: 'Mendukung semua pembayaran e-wallet (GoPay, OVO, Dana, ShopeePay, LinkAja) & M-Banking (BSI, BCA, Mandiri, BRI, BNI, Jago, dll).'
+  },
+  prayerSettings: {
+    timezone: 7, // WIB (UTC+7)
+    ihtiyatMinutes: 2,
+    fajrAngle: 20.0,
+    ishaAngle: 18.0,
+    locationLabel: 'Sudipayung, Kec. Ngampel, Kab. Kendal (WIB)'
+  }
 };
 
 export const INITIAL_DKM_STAFF: DKMStaff[] = [

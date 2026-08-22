@@ -153,6 +153,30 @@ export interface DKMStaff {
   term: string;
 }
 
+export interface MosqueBankAccount {
+  id: string;
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+  category: 'Kas Utama' | 'Pembangunan' | 'Zakat & Yatim' | 'Operasional' | 'Ambulance';
+  qrImageUrl?: string;
+}
+
+export interface MosqueQris {
+  merchantName: string;
+  nmid: string;
+  imageUrl: string;
+  description: string;
+}
+
+export interface MosquePrayerSettings {
+  timezone: number; // e.g. 7 for WIB
+  ihtiyatMinutes: number; // e.g. 2 minutes
+  fajrAngle: number; // e.g. 20 (Kemenag)
+  ishaAngle: number; // e.g. 18 (Kemenag)
+  locationLabel?: string;
+}
+
 export interface MosqueProfile {
   name: string;
   tagline: string;
@@ -171,4 +195,7 @@ export interface MosqueProfile {
   facilities: string[];
   capacity: number;
   establishedYear: number;
+  bankAccounts?: MosqueBankAccount[];
+  qris?: MosqueQris;
+  prayerSettings?: MosquePrayerSettings;
 }

@@ -8,13 +8,20 @@ export interface GeoLocation {
   longitude: number;
   timeZone: number; // UTC offset, default +7 (WIB)
   elevation?: number;
+  ihtiyatMinutes?: number; // default +2 minutes
+  fajrAngle?: number; // default 20 deg (Kemenag RI)
+  ishaAngle?: number; // default 18 deg (Kemenag RI)
 }
 
+// Desa Sudipayung, Kec. Ngampel, Kab. Kendal, Jawa Tengah
 export const DEFAULT_LOCATION: GeoLocation = {
-  latitude: -7.025, // Sudipayung / Jawa Tengah
-  longitude: 110.428,
+  latitude: -6.9585,
+  longitude: 110.2052,
   timeZone: 7,
-  elevation: 35,
+  elevation: 25,
+  ihtiyatMinutes: 2,
+  fajrAngle: 20.0,
+  ishaAngle: 18.0,
 };
 
 // Helper: Julian Day from Gregorian Date
@@ -35,17 +42,14 @@ function getJulianDay(date: Date): number {
 // Convert degrees to radians and vice versa
 const degToRad = (deg: number) => (deg * Math.PI) / 180.0;
 const radToDeg = (rad: number) => (rad * 180.0) / Math.PI;
+const fixAngle = (a: number) => ((a % 360) + 360) % 360;
 
 function formatTime(decimalHours: number): string {
   if (isNaN(decimalHours)) return '--:--';
-  let hours = Math.floor(decimalHours);
-  let minutes = Math.round((decimalHours - hours) * 60);
-
-  if (minutes === 60) {
-    hours += 1;
-    minutes = 0;
-  }
-  hours = (hours + 24) % 24;
+  let totalMinutes = Math.round(decimalHours * 60);
+  totalMinutes = ((totalMinutes % 1440) + 1440) % 1440;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
 
   const hStr = hours.toString().padStart(2, '0');
   const mStr = minutes.toString().padStart(2, '0');
@@ -56,60 +60,73 @@ export function calculatePrayerTimes(date: Date, location = DEFAULT_LOCATION): P
   const JD = getJulianDay(date);
   const d = JD - 2451545.0; // days since J2000.0
 
-  // Sun coordinates
-  const q = 280.459 + 0.98564736 * d;
-  const L = (q % 360 + 360) % 360;
-  const g = ((357.529 + 0.98560028 * d) % 360 + 360) % 360;
-  const lambda = L + 1.915 * Math.sin(degToRad(g)) + 0.02 * Math.sin(degToRad(2 * g));
+  // Mean anomaly and mean longitude of Sun
+  const g = fixAngle(357.529 + 0.98560028 * d);
+  const q = fixAngle(280.459 + 0.98564736 * d);
+  const L = fixAngle(q + 1.915 * Math.sin(degToRad(g)) + 0.020 * Math.sin(degToRad(2 * g)));
   
   // Obliquity of ecliptic
   const epsilon = 23.439 - 0.00000036 * d;
   
   // Declination and Right Ascension of Sun
-  const alpha = radToDeg(Math.atan2(Math.cos(degToRad(epsilon)) * Math.sin(degToRad(lambda)), Math.cos(degToRad(lambda))));
-  const delta = radToDeg(Math.asin(Math.sin(degToRad(epsilon)) * Math.sin(degToRad(lambda))));
+  const sinDelta = Math.sin(degToRad(epsilon)) * Math.sin(degToRad(L));
+  const delta = radToDeg(Math.asin(sinDelta)); // Sun declination in degrees
   
-  // Equation of Time (EoT)
-  const RA = alpha / 15.0;
-  const EoT = (L / 15.0 - RA) * 60; // in minutes
+  const alpha = radToDeg(Math.atan2(
+    Math.cos(degToRad(epsilon)) * Math.sin(degToRad(L)),
+    Math.cos(degToRad(L))
+  ));
+  
+  // Equation of Time (EoT) in minutes
+  const RA = fixAngle(alpha) / 15.0;
+  const EoT = (fixAngle(q) / 15.0 - RA) * 60;
 
-  // Solar noon
+  // Solar noon (transit) in hours
   const noon = 12 + location.timeZone - location.longitude / 15.0 - (EoT / 60);
 
-  // Fajr angle (-20 deg for Kemenag RI)
-  const fajrAngle = 20.0;
-  const ishaAngle = 18.0;
+  const fajrAngle = location.fajrAngle ?? 20.0;
+  const ishaAngle = location.ishaAngle ?? 18.0;
+  const ihtiyat = (location.ihtiyatMinutes ?? 2) / 60; // default 2 minutes buffer
+  const elevation = location.elevation ?? 25;
 
   const latRad = degToRad(location.latitude);
   const deltaRad = degToRad(delta);
 
-  // Hour angle helper
-  const hourAngle = (angle: number) => {
-    const cosH = (Math.sin(degToRad(-angle)) - Math.sin(latRad) * Math.sin(deltaRad)) / (Math.cos(latRad) * Math.cos(deltaRad));
-    if (cosH > 1 || cosH < -1) return 0;
+  // Hour angle helper for a given solar altitude angle 'h' (in degrees above horizon)
+  const hourAngleForAltitude = (h: number): number => {
+    const sinH = Math.sin(degToRad(h));
+    const cosH = (sinH - Math.sin(latRad) * Math.sin(deltaRad)) / (Math.cos(latRad) * Math.cos(deltaRad));
+    if (cosH > 1) return 0;
+    if (cosH < -1) return 12;
     return radToDeg(Math.acos(cosH)) / 15.0;
   };
 
-  // Sun transit times
-  const sunriseHA = hourAngle(0.833);
-  const fajrHA = hourAngle(fajrAngle);
-  const ishaHA = hourAngle(ishaAngle);
+  // Sun altitude for sunrise / sunset (accounting for refraction, solar disk radius, and elevation dip)
+  const dip = 0.0347 * Math.sqrt(Math.max(0, elevation));
+  const sunriseAltitude = -0.8333 - dip;
 
-  // Asr shadow length factor = 1 (Shafi'i/Hanafi)
-  const asrAngle = radToDeg(Math.atan(1 + Math.tan(Math.abs(latRad - deltaRad))));
-  const asrHA = hourAngle(90 - asrAngle);
+  const sunriseHA = hourAngleForAltitude(sunriseAltitude);
+  const fajrHA = hourAngleForAltitude(-fajrAngle); // Sun 20° below horizon
+  const ishaHA = hourAngleForAltitude(-ishaAngle); // Sun 18° below horizon
+  const dhuhaHA = hourAngleForAltitude(4.5); // Sun 4.5° above horizon
 
-  // Ihtiyat (Kemenag standard +2 min buffer to ensure entrance)
-  const ihtiyat = 2 / 60;
+  // Asr according to Imam Syafi'i / Kemenag RI:
+  // Shadow length = 1 + tan(|latitude - declination|)
+  // Solar altitude h_asr = arccot(1 + tan(|phi - delta|))
+  const noonShadow = Math.tan(degToRad(Math.abs(location.latitude - delta)));
+  const asrShadow = 1.0 + noonShadow;
+  const asrAltitude = radToDeg(Math.atan(1.0 / asrShadow));
+  const asrHA = hourAngleForAltitude(asrAltitude);
 
-  const dhuhrDec = noon + (2 / 60); // 2 min after zenith
+  // Calculate prayer times with Kemenag ihtiyat buffer
+  const dhuhrDec = noon + (2 / 60); // 2 min after zenith (ihtiyat masuk waktu)
   const asrDec = noon + asrHA + ihtiyat;
-  const maghribDec = noon + sunriseHA + (3 / 60); // +3 min buffer
+  const maghribDec = noon + sunriseHA + ihtiyat;
   const isyaDec = noon + ishaHA + ihtiyat;
   const subuhDec = noon - fajrHA + ihtiyat;
   const terbitDec = noon - sunriseHA - (1 / 60);
   const imsakDec = subuhDec - (10 / 60); // 10 mins before Subuh
-  const dhuhaDec = terbitDec + (20 / 60); // 20 mins after sunrise
+  const dhuhaDec = noon - dhuhaHA + ihtiyat;
 
   // Format date strings
   const yearStr = date.getFullYear();

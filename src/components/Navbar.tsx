@@ -23,7 +23,7 @@ import { useMosque } from '../context/MosqueContext';
 import { getIndonesianHijriDate } from '../utils/prayerCalculator';
 
 interface NavbarProps {
-  onOpenAdminModal: () => void;
+  onOpenAdminModal: (tab?: any) => void;
   onOpenDonationModal: () => void;
   onOpenRegistrationModal: () => void;
 }
@@ -202,6 +202,21 @@ export const Navbar: React.FC<NavbarProps> = ({
         },
       ],
     },
+    ...(profile.customLinks && profile.customLinks.length > 0
+      ? [
+          {
+            id: 'menu-tambahan',
+            label: 'Menu Lainnya',
+            icon: Sparkles,
+            children: profile.customLinks.map((link) => ({
+              label: link.title,
+              href: link.url,
+              icon: FileText,
+              description: 'Tautan kustom informasi & layanan',
+            })),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -276,30 +291,40 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between">
           {/* Brand Logo & Name */}
-          <a href="#beranda" className="flex items-center space-x-2.5 sm:space-x-3 group shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#059669] flex items-center justify-center text-white shadow-sm group-hover:bg-[#047857] transition-colors duration-200 shrink-0">
-              <div className="relative">
-                {/* Mosque Dome Motif */}
-                <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-amber-300 rounded-t-full flex items-center justify-center relative">
-                  <div className="w-1.5 h-1.5 bg-amber-300 rounded-full" />
-                  <div className="absolute -top-1.5 w-1 h-1 bg-amber-300 rounded-full" />
+          <div className="flex items-center space-x-2">
+            <a href="#beranda" className="flex items-center space-x-2.5 sm:space-x-3 group shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#059669] flex items-center justify-center text-white shadow-sm group-hover:bg-[#047857] transition-colors duration-200 shrink-0 overflow-hidden">
+                {profile.logoUrl ? (
+                  <img
+                    src={profile.logoUrl}
+                    alt={profile.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="relative">
+                    {/* Mosque Dome Motif */}
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-amber-300 rounded-t-full flex items-center justify-center relative">
+                      <div className="w-1.5 h-1.5 bg-amber-300 rounded-full" />
+                      <div className="absolute -top-1.5 w-1 h-1 bg-amber-300 rounded-full" />
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center space-x-1.5">
+                  <span className="font-bold text-[#1A202C] text-base sm:text-lg tracking-tight group-hover:text-[#059669] transition truncate">
+                    {profile.name}
+                  </span>
+                  <span className="hidden xs:inline-block text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E1F2EB] text-[#059669] shrink-0">
+                    Sudipayung Kendal
+                  </span>
                 </div>
+                <p className="text-[11px] sm:text-xs text-[#718096] truncate font-medium max-w-[200px] sm:max-w-none">
+                  Pusat Syiar & Jamaah Digital
+                </p>
               </div>
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center space-x-1.5">
-                <span className="font-bold text-[#1A202C] text-base sm:text-lg tracking-tight group-hover:text-[#059669] transition truncate">
-                  {profile.name}
-                </span>
-                <span className="hidden xs:inline-block text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E1F2EB] text-[#059669] shrink-0">
-                  Sudipayung Kendal
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-[#718096] truncate font-medium max-w-[200px] sm:max-w-none">
-                Pusat Syiar & Jamaah Digital
-              </p>
-            </div>
-          </a>
+            </a>
+          </div>
 
           {/* Desktop Compact Grouped Navigation */}
           <div className="hidden lg:flex items-center space-x-1">

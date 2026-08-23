@@ -177,10 +177,20 @@ export interface MosquePrayerSettings {
   locationLabel?: string;
 }
 
+export interface MosqueCustomLink {
+  id: string;
+  label: string;
+  href: string;
+  category: 'Ibadah & Majelis' | 'Keuangan & Donasi' | 'Jamaah & Lembaga' | 'Lainnya';
+  description?: string;
+  isExternal?: boolean;
+}
+
 export interface MosqueProfile {
   name: string;
   tagline: string;
   subTitle: string;
+  logoUrl?: string;
   address: string;
   rtRw: string;
   kelurahan: string;
@@ -198,4 +208,5 @@ export interface MosqueProfile {
   bankAccounts?: MosqueBankAccount[];
   qris?: MosqueQris;
   prayerSettings?: MosquePrayerSettings;
+  customLinks?: MosqueCustomLink[];
 }

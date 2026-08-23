@@ -99,34 +99,33 @@ export const FinancialSection: React.FC<FinancialSectionProps> = ({ onOpenAddTra
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center space-x-2">
-            {isAdminLoggedIn && (
-              <button
-                id="fin-btn-tambah"
-                onClick={onOpenAddTransactionModal}
-                className="px-3.5 py-2 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-sm transition active:scale-95"
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>Catat Transaksi ({adminRole})</span>
-              </button>
-            )}
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            <button
+              id="fin-btn-tambah"
+              onClick={onOpenAddTransactionModal}
+              className="px-4 py-2.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-sm transition active:scale-95 cursor-pointer"
+              title="Tambah Catatan Pemasukan / Pengeluaran Kas & Edit"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>+ Tambah / Edit Kas</span>
+            </button>
 
             <button
               onClick={handleExportCSV}
-              className="px-3.5 py-2 bg-white hover:bg-[#F8FAFC] text-[#4A5568] hover:text-[#1A202C] rounded-xl text-xs font-bold flex items-center space-x-1.5 border border-[#CBD5E0] transition shadow-xs"
+              className="px-3.5 py-2.5 bg-white hover:bg-[#F8FAFC] text-[#4A5568] hover:text-[#1A202C] rounded-xl text-xs font-bold flex items-center space-x-1.5 border border-[#CBD5E0] transition shadow-xs cursor-pointer"
               title="Unduh Data CSV"
             >
               <Download className="w-3.5 h-3.5 text-[#059669]" />
-              <span>Unduh CSV</span>
+              <span className="hidden sm:inline">Unduh CSV</span>
             </button>
 
             <button
               onClick={() => window.print()}
-              className="px-3.5 py-2 bg-white hover:bg-[#F8FAFC] text-[#4A5568] hover:text-[#1A202C] rounded-xl text-xs font-bold flex items-center space-x-1.5 border border-[#CBD5E0] transition shadow-xs"
+              className="px-3.5 py-2.5 bg-white hover:bg-[#F8FAFC] text-[#4A5568] hover:text-[#1A202C] rounded-xl text-xs font-bold flex items-center space-x-1.5 border border-[#CBD5E0] transition shadow-xs cursor-pointer"
               title="Cetak Laporan"
             >
               <Printer className="w-3.5 h-3.5 text-[#4A5568]" />
-              <span>Cetak</span>
+              <span className="hidden sm:inline">Cetak</span>
             </button>
           </div>
         </div>

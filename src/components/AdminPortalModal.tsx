@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   ShieldCheck,
@@ -50,12 +50,26 @@ import {
 } from '../types';
 import { formatRupiah } from '../utils/formatters';
 
+export type AdminTabType =
+  | 'finance'
+  | 'donasi'
+  | 'pengurus'
+  | 'jamaah'
+  | 'events'
+  | 'friday'
+  | 'gallery'
+  | 'announcements'
+  | 'profile'
+  | 'menus'
+  | 'backup';
+
 interface AdminPortalModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: AdminTabType;
 }
 
-export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onClose }) => {
+export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onClose, initialTab }) => {
   const {
     isAdminLoggedIn,
     adminRole,
@@ -107,9 +121,13 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
   const [loginError, setLoginError] = useState('');
 
   // Active Admin Tab
-  const [activeTab, setActiveTab] = useState<
-    'finance' | 'donasi' | 'pengurus' | 'jamaah' | 'events' | 'friday' | 'gallery' | 'announcements' | 'profile' | 'backup'
-  >('pengurus');
+  const [activeTab, setActiveTab] = useState<AdminTabType>('pengurus');
+
+  useEffect(() => {
+    if (initialTab && isOpen) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab, isOpen]);
 
   // Success Feedback Message
   const [feedbackMsg, setFeedbackMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -119,9 +137,10 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
     setTimeout(() => setFeedbackMsg(null), 3500);
   };
 
-  // Form States: Profile
+  // Form States: Profile & Logo
   const [profName, setProfName] = useState(profile.name);
   const [profTagline, setProfTagline] = useState(profile.tagline);
+  const [profLogoUrl, setProfLogoUrl] = useState(profile.logoUrl || '');
   const [profAddress, setProfAddress] = useState(profile.address);
   const [profKelurahan, setProfKelurahan] = useState(profile.kelurahan || 'Sudipayung');
   const [profKecamatan, setProfKecamatan] = useState(profile.kecamatan || 'Kec. Ngampel');
@@ -145,6 +164,17 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
       { id: 'acc-4', bankName: 'Bank Rakyat Indonesia (BRI)', accountNumber: '0123-01-004455-50-8', accountHolder: 'Masjid Baitussalam', category: 'Ambulance' as const }
     ]
   );
+  
+  // Custom Navigation Links / Menu Management
+  const [customLinks, setCustomLinks] = useState(profile.customLinks || [
+    { id: 'link-1', label: 'TPA / TPQ Baitussalam', href: '#kegiatan-kajian', category: 'Ibadah & Majelis' as const, description: 'Pendidikan Al-Qur\'an santri usia dini' },
+    { id: 'link-2', label: 'Layanan Ambulans Jenazah', href: '#donasi-infaq', category: 'Keuangan & Donasi' as const, description: 'Layanan darurat gratis untuk warga' },
+    { id: 'link-3', label: 'Struktur Remaja Masjid (RISMA)', href: '#pengurus-dkm', category: 'Jamaah & Lembaga' as const, description: 'Organisasi kepemudaan & syiar digital' }
+  ]);
+  const [newLinkLabel, setNewLinkLabel] = useState('');
+  const [newLinkHref, setNewLinkHref] = useState('');
+  const [newLinkCategory, setNewLinkCategory] = useState<'Ibadah & Majelis' | 'Keuangan & Donasi' | 'Jamaah & Lembaga' | 'Lainnya'>('Ibadah & Majelis');
+  const [newLinkDesc, setNewLinkDesc] = useState('');
 
   // Form States: Finance
   const [finType, setFinType] = useState<'pemasukan' | 'pengeluaran'>('pemasukan');
@@ -220,6 +250,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
     updateProfile({
       name: profName.trim(),
       tagline: profTagline.trim(),
+      logoUrl: profLogoUrl.trim() || undefined,
       address: profAddress.trim(),
       kelurahan: profKelurahan.trim(),
       kecamatan: profKecamatan.trim(),
@@ -247,8 +278,37 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
         description: 'Mendukung semua pembayaran e-wallet & M-Banking.',
       },
       bankAccounts: profBankAccounts,
+      customLinks: customLinks,
     });
-    showToast('Profil masjid, koordinat shalat, & rekening berhasil diperbarui!');
+    showToast('Profil masjid, logo, navigasi & data rekening berhasil diperbarui!');
+  };
+
+  const handleAddCustomLink = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newLinkLabel.trim() || !newLinkHref.trim()) return;
+
+    const newLink = {
+      id: `link-${Date.now()}`,
+      label: newLinkLabel.trim(),
+      href: newLinkHref.trim(),
+      category: newLinkCategory,
+      description: newLinkDesc.trim() || undefined,
+    };
+
+    const updated = [...customLinks, newLink];
+    setCustomLinks(updated);
+    updateProfile({ customLinks: updated });
+    setNewLinkLabel('');
+    setNewLinkHref('');
+    setNewLinkDesc('');
+    showToast(`Menu navigasi "${newLink.label}" berhasil ditambahkan!`);
+  };
+
+  const handleDeleteCustomLink = (id: string) => {
+    const updated = customLinks.filter(l => l.id !== id);
+    setCustomLinks(updated);
+    updateProfile({ customLinks: updated });
+    showToast('Menu tautan berhasil dihapus.');
   };
 
   const handleAddFinancial = (e: React.FormEvent) => {
@@ -444,7 +504,8 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
     {
       title: 'Konfigurasi Sistem',
       items: [
-        { id: 'profile' as const, label: 'Profil Website', icon: Building, desc: 'Identitas & Kontak' },
+        { id: 'profile' as const, label: 'Profil & Logo', icon: Building, desc: 'Logo, Nama & Kontak' },
+        { id: 'menus' as const, label: 'Menu & Navigasi', count: customLinks.length, icon: Menu, desc: 'Kelola Sub-Menu Web' },
         { id: 'backup' as const, label: 'Cadangan & Reset', icon: Database, desc: 'Export Data JSON' },
       ]
     }
@@ -1901,18 +1962,86 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
               )}
 
               {/* ========================================================= */}
-              {/* TAB: PROFIL WEBSITE */}
+              {/* TAB: PROFIL WEBSITE & LOGO */}
               {/* ========================================================= */}
               {activeTab === 'profile' && (
                 <div className="max-w-4xl space-y-6">
                   <div className="p-5 sm:p-6 rounded-2xl bg-slate-950 border border-slate-800">
                     <h3 className="font-extrabold text-sm text-white mb-4 flex items-center space-x-2">
                       <Building className="w-4 h-4 text-emerald-400" />
-                      <span>Identitas, Lokasi Shalat & Rekening Bank Masjid</span>
+                      <span>Identitas, Logo Masjid, Lokasi Shalat & Rekening Bank</span>
                     </h3>
 
                     <form onSubmit={handleSaveProfile} className="space-y-6 text-xs">
                       
+                      {/* Section: Logo Editor */}
+                      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center space-x-2">
+                            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Logo & Ikon Masjid</span>
+                          </h4>
+                          <span className="text-[10px] text-slate-400">Tampil di Header, Hero & Footer</span>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                          {/* Logo Preview */}
+                          <div className="w-16 h-16 rounded-2xl bg-slate-950 border-2 border-dashed border-emerald-500/50 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+                            {profLogoUrl ? (
+                              <img
+                                src={profLogoUrl}
+                                alt="Logo Preview"
+                                className="w-full h-full object-contain p-1"
+                                onError={(e) => {
+                                  (e.target as HTMLElement).style.display = 'none';
+                                }}
+                              />
+                            ) : (
+                              <div className="w-11 h-11 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-black text-sm">
+                                {profName.slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex-1 w-full space-y-2">
+                            <label className="block font-bold text-slate-300">
+                              URL Logo / Gambar Ikon Masjid
+                            </label>
+                            <input
+                              type="url"
+                              value={profLogoUrl}
+                              onChange={(e) => setProfLogoUrl(e.target.value)}
+                              placeholder="https://contoh.com/logo-masjid.png (opsional, kosongkan untuk logo default)"
+                              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white"
+                            />
+                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                              <span className="text-[10px] text-slate-400 font-medium">Pilihan Preset Ikon Cepat:</span>
+                              <button
+                                type="button"
+                                onClick={() => setProfLogoUrl('')}
+                                className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] border border-slate-700"
+                              >
+                                Ikon Kubah Hijau (Default)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setProfLogoUrl('https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80')}
+                                className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] border border-slate-700"
+                              >
+                                Foto Menara
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setProfLogoUrl(`https://ui-avatars.com/api/?name=${encodeURIComponent(profName)}&background=059669&color=fff&size=128&bold=true`)}
+                                className="px-2 py-0.5 bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 rounded text-[10px] border border-emerald-700/50 font-bold"
+                              >
+                                Monogram Inisial DKM
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
                       {/* Section 1: Info Umum */}
                       <div className="space-y-3">
                         <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider border-b border-slate-800 pb-1">
@@ -2216,10 +2345,182 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
                           className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition cursor-pointer flex items-center space-x-2"
                         >
                           <Save className="w-4 h-4" />
-                          <span>Simpan Seluruh Pembaruan Profil & Lokasi</span>
+                          <span>Simpan Seluruh Pembaruan Profil & Logo</span>
                         </button>
                       </div>
                     </form>
+                  </div>
+                </div>
+              )}
+
+              {/* ========================================================= */}
+              {/* TAB: KELOLA MENU & NAVIGASI WEBSITE */}
+              {/* ========================================================= */}
+              {activeTab === 'menus' && (
+                <div className="max-w-4xl space-y-6">
+                  {/* Header / Intro */}
+                  <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                    <div>
+                      <h3 className="font-extrabold text-sm text-white flex items-center space-x-2">
+                        <Menu className="w-4 h-4 text-emerald-400" />
+                        <span>Pengaturan Menu & Tautan Navigasi Publik</span>
+                      </h3>
+                      <p className="text-xs text-slate-400 mt-1">
+                        Kelola menu pintasan dan sub-kategori navigasi website yang muncul pada header dan mobile drawer.
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold px-3 py-1 bg-emerald-950/70 border border-emerald-700/50 text-emerald-300 rounded-full">
+                      {customLinks.length} Tautan Aktif
+                    </span>
+                  </div>
+
+                  {/* Form Tambah Menu Baru */}
+                  <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                    <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center space-x-1.5">
+                      <PlusCircle className="w-4 h-4 text-amber-400" />
+                      <span>Tambah Menu / Tautan Baru</span>
+                    </h4>
+
+                    <form onSubmit={handleAddCustomLink} className="space-y-4 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="sm:col-span-2">
+                          <label className="block font-bold text-slate-300 mb-1">Nama / Label Menu *</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="Contoh: Majelis Taklim Ibu-Ibu / Layanan TPA"
+                            value={newLinkLabel}
+                            onChange={(e) => setNewLinkLabel(e.target.value)}
+                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Grup Kategori Navigasi</label>
+                          <select
+                            value={newLinkCategory}
+                            onChange={(e) => setNewLinkCategory(e.target.value as any)}
+                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white"
+                          >
+                            <option value="Ibadah & Majelis">Ibadah & Majelis</option>
+                            <option value="Keuangan & Donasi">Keuangan & Donasi</option>
+                            <option value="Jamaah & Lembaga">Jamaah & Lembaga</option>
+                            <option value="Lainnya">Lainnya / Pintasan Khusus</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Tujuan Tautan / Href *</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="#kegiatan-kajian / #donasi-infaq / https://..."
+                            value={newLinkHref}
+                            onChange={(e) => setNewLinkHref(e.target.value)}
+                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono"
+                          />
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <span className="text-[10px] text-slate-400">Target Pintasan Cepat:</span>
+                            <button
+                              type="button"
+                              onClick={() => setNewLinkHref('#jadwal-shalat')}
+                              className="text-[10px] text-emerald-400 hover:underline"
+                            >
+                              #jadwal-shalat
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setNewLinkHref('#kegiatan-kajian')}
+                              className="text-[10px] text-emerald-400 hover:underline"
+                            >
+                              #kegiatan-kajian
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setNewLinkHref('#donasi-infaq')}
+                              className="text-[10px] text-emerald-400 hover:underline"
+                            >
+                              #donasi-infaq
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setNewLinkHref('#pengurus-dkm')}
+                              className="text-[10px] text-emerald-400 hover:underline"
+                            >
+                              #pengurus-dkm
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Keterangan Singkat Sub-Menu</label>
+                          <input
+                            type="text"
+                            placeholder="Deskripsi ringkas yang tampil di dropdown..."
+                            value={newLinkDesc}
+                            onChange={(e) => setNewLinkDesc(e.target.value)}
+                            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          type="submit"
+                          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl flex items-center space-x-2 shadow-md cursor-pointer transition"
+                        >
+                          <PlusCircle className="w-4 h-4" />
+                          <span>Simpan & Tampilkan ke Menu Navigasi</span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+
+                  {/* List Menu Yang Sudah Ada */}
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                      Daftar Menu & Sub-Tautan Aktif
+                    </h4>
+
+                    <div className="grid grid-cols-1 gap-2.5">
+                      {customLinks.map((link) => (
+                        <div
+                          key={link.id}
+                          className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center space-x-2">
+                              <span className="font-bold text-white text-sm">{link.label}</span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-slate-700">
+                                {link.category}
+                              </span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-slate-400 text-xs">
+                              <span className="font-mono text-emerald-400/90">{link.href}</span>
+                              {link.description && (
+                                <>
+                                  <span>•</span>
+                                  <span className="truncate">{link.description}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center space-x-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCustomLink(link.id)}
+                              className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                              title="Hapus Menu"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}

@@ -15,7 +15,9 @@ import {
   Sparkles,
   QrCode,
   CheckCircle,
-  Briefcase
+  Briefcase,
+  Edit3,
+  PlusCircle
 } from 'lucide-react';
 import { useMosque } from '../context/MosqueContext';
 import { JamaahMember } from '../types';
@@ -23,9 +25,13 @@ import { maskPhoneNumber, formatShortDateIndo } from '../utils/formatters';
 
 interface JamaahSectionProps {
   onOpenRegistrationModal: () => void;
+  onOpenAdminModal?: (tab?: any) => void;
 }
 
-export const JamaahSection: React.FC<JamaahSectionProps> = ({ onOpenRegistrationModal }) => {
+export const JamaahSection: React.FC<JamaahSectionProps> = ({
+  onOpenRegistrationModal,
+  onOpenAdminModal,
+}) => {
   const { jamaahMembers, isAdminLoggedIn, adminRole } = useMosque();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -79,14 +85,28 @@ export const JamaahSection: React.FC<JamaahSectionProps> = ({ onOpenRegistration
             </p>
           </div>
 
-          <button
-            id="jamaah-btn-daftar"
-            onClick={onOpenRegistrationModal}
-            className="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-sm flex items-center space-x-2 transition-all hover:scale-102 self-start md:self-auto shrink-0 active:scale-98"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Pendaftaran Anggota Baru Digital</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto shrink-0">
+            {onOpenAdminModal && (
+              <button
+                id="jamaah-btn-kelola-admin"
+                onClick={() => onOpenAdminModal('jamaah')}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#1A202C] border border-[#CBD5E0] font-bold text-xs shadow-xs flex items-center space-x-1.5 transition cursor-pointer"
+                title="Buka Panel Edit & Kelola Database Jamaah"
+              >
+                <Edit3 className="w-4 h-4 text-[#059669]" />
+                <span>Edit & Kelola Jamaah</span>
+              </button>
+            )}
+
+            <button
+              id="jamaah-btn-daftar"
+              onClick={onOpenRegistrationModal}
+              className="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-sm flex items-center space-x-2 transition-all hover:scale-102 shrink-0 active:scale-98 cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Pendaftaran Anggota Baru</span>
+            </button>
+          </div>
         </div>
 
         {/* 4 Summary Stats */}
@@ -264,18 +284,30 @@ export const JamaahSection: React.FC<JamaahSectionProps> = ({ onOpenRegistration
               </div>
 
               {/* Action */}
-              <div className="mt-4 pt-3 border-t border-[#EDF2F7] flex items-center justify-between">
-                <span className="text-[10px] text-[#718096] font-bold">
+              <div className="mt-4 pt-3 border-t border-[#EDF2F7] flex items-center justify-between gap-2">
+                <span className="text-[10px] text-[#718096] font-bold truncate">
                   {member.communityRole}
                 </span>
 
-                <button
-                  onClick={() => setSelectedMemberForCard(member)}
-                  className="px-3 py-1.5 bg-[#E1F2EB] hover:bg-emerald-100 text-[#059669] rounded-xl text-xs font-bold flex items-center space-x-1 border border-emerald-200 transition"
-                >
-                  <CreditCard className="w-3.5 h-3.5 text-[#059669]" />
-                  <span>Lihat Kartu Digital</span>
-                </button>
+                <div className="flex items-center space-x-1.5 shrink-0">
+                  {onOpenAdminModal && (
+                    <button
+                      onClick={() => onOpenAdminModal('jamaah')}
+                      className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-[#059669] rounded-lg text-xs font-bold transition cursor-pointer"
+                      title="Edit Peran & Data Anggota"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => setSelectedMemberForCard(member)}
+                    className="px-2.5 py-1.5 bg-[#E1F2EB] hover:bg-emerald-100 text-[#059669] rounded-xl text-xs font-bold flex items-center space-x-1 border border-emerald-200 transition cursor-pointer"
+                  >
+                    <CreditCard className="w-3.5 h-3.5 text-[#059669]" />
+                    <span className="hidden sm:inline">Kartu</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))}

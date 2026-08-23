@@ -41,8 +41,16 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 1 & 2: Mosque Brand & Description */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-[#059669] text-white font-bold flex items-center justify-center shadow-md">
-                MB
+              <div className="w-10 h-10 rounded-xl bg-[#059669] text-white font-bold flex items-center justify-center shadow-md overflow-hidden shrink-0">
+                {profile.logoUrl ? (
+                  <img
+                    src={profile.logoUrl}
+                    alt={profile.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span>MB</span>
+                )}
               </div>
               <div>
                 <h3 className="font-extrabold text-white text-base tracking-tight">

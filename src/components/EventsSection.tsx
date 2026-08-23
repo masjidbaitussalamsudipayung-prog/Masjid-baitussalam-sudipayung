@@ -11,13 +11,19 @@ import {
   ChevronRight,
   BookOpen,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  PlusCircle,
+  Edit3
 } from 'lucide-react';
 import { useMosque } from '../context/MosqueContext';
 import { EventItem, FridaySchedule } from '../types';
 import { generateWhatsAppLink, formatDateIndo } from '../utils/formatters';
 
-export const EventsSection: React.FC = () => {
+interface EventsSectionProps {
+  onOpenAdminModal?: (tab?: any) => void;
+}
+
+export const EventsSection: React.FC<EventsSectionProps> = ({ onOpenAdminModal }) => {
   const { events, fridaySchedules, rsvpEvent, profile } = useMosque();
 
   const [selectedEventForRsvp, setSelectedEventForRsvp] = useState<EventItem | null>(null);
@@ -83,7 +89,7 @@ export const EventsSection: React.FC = () => {
         <div className="mb-12 bg-[#1A202C] text-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-700 relative overflow-hidden">
           <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-[#F59E0B]/10 rounded-full blur-2xl pointer-events-none" />
 
-          <div className="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-700 pb-4 mb-6 gap-3">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-xl bg-[#059669] flex items-center justify-center text-white font-bold">
                 <BookOpen className="w-5 h-5" />
@@ -95,9 +101,22 @@ export const EventsSection: React.FC = () => {
                 <p className="text-xs text-[#34D399] font-medium">Rotasi Khatib, Imam & Muadzin Terjadwal</p>
               </div>
             </div>
-            <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-[#F59E0B] text-[#1A202C] font-extrabold text-xs uppercase tracking-wider">
-              Adzan 11:45 WIB
-            </span>
+            
+            <div className="flex items-center space-x-2">
+              {onOpenAdminModal && (
+                <button
+                  onClick={() => onOpenAdminModal('friday')}
+                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-emerald-400 text-xs font-bold border border-slate-700 transition flex items-center space-x-1.5 cursor-pointer"
+                  title="Buka Form Edit & Kelola Jadwal Petugas Shalat Jum'at"
+                >
+                  <Edit3 className="w-3.5 h-3.5 text-[#34D399]" />
+                  <span>Edit Petugas Jum'at</span>
+                </button>
+              )}
+              <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-[#F59E0B] text-[#1A202C] font-extrabold text-xs uppercase tracking-wider">
+                Adzan 11:45 WIB
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -146,9 +165,22 @@ export const EventsSection: React.FC = () => {
         </div>
 
         {/* Upcoming Events Grid */}
-        <h3 className="text-lg sm:text-xl font-extrabold text-[#1A202C] mb-6 flex items-center space-x-2">
-          <span>Kajian Majelis Ta'lim & Kegiatan Terdekat</span>
-        </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
+          <h3 className="text-lg sm:text-xl font-extrabold text-[#1A202C] flex items-center space-x-2">
+            <span>Kajian Majelis Ta'lim & Kegiatan Terdekat</span>
+          </h3>
+
+          {onOpenAdminModal && (
+            <button
+              onClick={() => onOpenAdminModal('events')}
+              className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#059669] border border-emerald-300 font-bold text-xs shadow-xs flex items-center space-x-1.5 transition self-start sm:self-auto cursor-pointer"
+              title="Buka Form Tambah Agenda Kajian & Edit Data"
+            >
+              <PlusCircle className="w-4 h-4 text-[#059669]" />
+              <span>+ Tambah & Kelola Kajian</span>
+            </button>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {events.map((event) => {
@@ -169,6 +201,19 @@ export const EventsSection: React.FC = () => {
                       {event.category}
                     </span>
                   </div>
+
+                  {onOpenAdminModal && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenAdminModal('events');
+                      }}
+                      className="absolute top-3 right-3 p-1.5 rounded-lg bg-white/90 hover:bg-white text-slate-700 hover:text-emerald-600 shadow-xs transition cursor-pointer"
+                      title="Edit Agenda Ini"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
 
                 {/* Event Details */}
@@ -207,10 +252,20 @@ export const EventsSection: React.FC = () => {
                     </div>
 
                     <div className="flex items-center space-x-1.5">
+                      {onOpenAdminModal && (
+                        <button
+                          onClick={() => onOpenAdminModal('events')}
+                          title="Edit Kegiatan"
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs transition cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+
                       <button
                         onClick={() => handleShareWA(event)}
                         title="Bagikan ke WhatsApp"
-                        className="p-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EDF2F7] text-[#4A5568] text-xs transition border border-[#CBD5E0]"
+                        className="p-2 rounded-xl bg-[#F8FAFC] hover:bg-[#EDF2F7] text-[#4A5568] text-xs transition border border-[#CBD5E0] cursor-pointer"
                       >
                         <Share2 className="w-3.5 h-3.5" />
                       </button>
@@ -218,7 +273,7 @@ export const EventsSection: React.FC = () => {
                       {event.isOnlineStreaming && (
                         <button
                           onClick={() => setStreamingEvent(event)}
-                          className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] hover:bg-rose-100 text-[#B91C1C] text-xs font-bold flex items-center space-x-1 border border-rose-200 transition"
+                          className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] hover:bg-rose-100 text-[#B91C1C] text-xs font-bold flex items-center space-x-1 border border-rose-200 transition cursor-pointer"
                         >
                           <Tv className="w-3.5 h-3.5" />
                           <span>Live</span>
@@ -227,7 +282,7 @@ export const EventsSection: React.FC = () => {
 
                       <button
                         onClick={() => setSelectedEventForRsvp(event)}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-xs active:scale-95"
+                        className="px-3.5 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition shadow-xs active:scale-95 cursor-pointer"
                       >
                         Daftar Hadir
                       </button>

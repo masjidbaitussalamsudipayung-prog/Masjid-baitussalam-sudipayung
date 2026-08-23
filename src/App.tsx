@@ -18,13 +18,14 @@ import { SocialAndNotificationSection } from './components/SocialAndNotification
 import { Footer } from './components/Footer';
 import { DonationModal } from './components/DonationModal';
 import { RegistrationModal } from './components/RegistrationModal';
-import { AdminPortalModal } from './components/AdminPortalModal';
+import { AdminPortalModal, AdminTabType } from './components/AdminPortalModal';
 
 const MosqueAppContent: React.FC = () => {
   const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | undefined>(undefined);
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [adminInitialTab, setAdminInitialTab] = useState<AdminTabType | undefined>(undefined);
 
   const handleOpenDonation = (campaignId?: string) => {
     setSelectedCampaignId(campaignId);
@@ -35,7 +36,10 @@ const MosqueAppContent: React.FC = () => {
     setIsRegistrationModalOpen(true);
   };
 
-  const handleOpenAdmin = () => {
+  const handleOpenAdmin = (tab?: AdminTabType) => {
+    if (tab) {
+      setAdminInitialTab(tab);
+    }
     setIsAdminModalOpen(true);
   };
 
@@ -60,25 +64,31 @@ const MosqueAppContent: React.FC = () => {
         <PrayerTimesSection />
 
         {/* 3. Laporan Keuangan Transparan & Buku Kas */}
-        <FinancialSection />
+        <FinancialSection onOpenAddTransactionModal={() => handleOpenAdmin('finance')} />
 
         {/* 4. Sistem Donasi Online, QRIS & Kalkulator Zakat */}
-        <DonationSection onOpenDonationModal={handleOpenDonation} />
+        <DonationSection
+          onOpenDonationModal={handleOpenDonation}
+          onOpenAdminModal={handleOpenAdmin}
+        />
 
         {/* 5. Direktori Data Jamaah, Bank Darah & Kartu Digital */}
-        <JamaahSection onOpenRegistrationModal={handleOpenRegistration} />
+        <JamaahSection
+          onOpenRegistrationModal={handleOpenRegistration}
+          onOpenAdminModal={handleOpenAdmin}
+        />
 
         {/* 6. Susunan Pengurus DKM & Dewan Kemakmuran */}
-        <DkmBoardSection onOpenAdminModal={handleOpenAdmin} />
+        <DkmBoardSection onOpenAdminModal={() => handleOpenAdmin('pengurus')} />
 
         {/* 7. Kegiatan, Majelis Ta'lim, RSVP & Khotbah Jum'at */}
-        <EventsSection />
+        <EventsSection onOpenAdminModal={handleOpenAdmin} />
 
         {/* 7. Galeri Foto Dokumentasi & Lightbox */}
-        <GallerySection />
+        <GallerySection onOpenAdminModal={handleOpenAdmin} />
 
         {/* 8. Integrasi Media Sosial & Pusat Siaran Notifikasi Pengurus */}
-        <SocialAndNotificationSection onOpenAdminBroadcast={handleOpenAdmin} />
+        <SocialAndNotificationSection onOpenAdminBroadcast={() => handleOpenAdmin('announcements')} />
       </main>
 
       {/* Footer */}
@@ -103,6 +113,7 @@ const MosqueAppContent: React.FC = () => {
       <AdminPortalModal
         isOpen={isAdminModalOpen}
         onClose={() => setIsAdminModalOpen(false)}
+        initialTab={adminInitialTab}
       />
     </div>
   );

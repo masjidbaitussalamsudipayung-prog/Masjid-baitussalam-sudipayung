@@ -17,16 +17,22 @@ import {
   Download,
   ExternalLink,
   ShieldCheck,
-  Send
+  Send,
+  PlusCircle,
+  Edit3
 } from 'lucide-react';
 import { useMosque } from '../context/MosqueContext';
 import { formatRupiah, formatNumber, formatDateIndo, generateWhatsAppLink } from '../utils/formatters';
 
 interface DonationSectionProps {
   onOpenDonationModal: (campaignId?: string) => void;
+  onOpenAdminModal?: (tab?: any) => void;
 }
 
-export const DonationSection: React.FC<DonationSectionProps> = ({ onOpenDonationModal }) => {
+export const DonationSection: React.FC<DonationSectionProps> = ({
+  onOpenDonationModal,
+  onOpenAdminModal,
+}) => {
   const { campaigns, transactions, profile } = useMosque();
 
   // Copy state
@@ -200,16 +206,28 @@ export const DonationSection: React.FC<DonationSectionProps> = ({ onOpenDonation
             {/* Right: Bank Accounts List */}
             <div className="lg:w-7/12 flex flex-col justify-between space-y-4">
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-2">
                   <div className="flex items-center space-x-2">
                     <CreditCard className="w-5 h-5 text-[#F59E0B]" />
                     <h3 className="text-lg font-bold text-white tracking-tight">
                       Daftar Rekening Resmi Bank
                     </h3>
                   </div>
-                  <span className="text-[11px] font-bold text-[#34D399] bg-[#059669]/20 px-2.5 py-0.5 rounded-full border border-[#059669]/40">
-                    Bebas Biaya Admin
-                  </span>
+                  <div className="flex items-center space-x-2">
+                    {onOpenAdminModal && (
+                      <button
+                        onClick={() => onOpenAdminModal('profile')}
+                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-emerald-400 text-[11px] font-bold border border-slate-700 transition flex items-center space-x-1 cursor-pointer"
+                        title="Edit Rekening & QRIS"
+                      >
+                        <Edit3 className="w-3 h-3 text-[#34D399]" />
+                        <span>Edit Rekening / QRIS</span>
+                      </button>
+                    )}
+                    <span className="text-[11px] font-bold text-[#34D399] bg-[#059669]/20 px-2.5 py-0.5 rounded-full border border-[#059669]/40">
+                      Bebas Biaya Admin
+                    </span>
+                  </div>
                 </div>
                 <p className="text-xs text-slate-300 font-medium mb-4">
                   Silakan salin nomor rekening bank resmi di bawah untuk transfer manual atau melalui ATM / Mobile Banking:
@@ -300,11 +318,22 @@ export const DonationSection: React.FC<DonationSectionProps> = ({ onOpenDonation
 
         {/* 3. Campaign Cards Grid */}
         <div>
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
             <div>
               <h3 className="text-xl sm:text-2xl font-bold text-white">Program Infaq & Wakaf Pilihan</h3>
               <p className="text-xs text-slate-300">Pilih program yang ingin Anda dukung secara spesifik.</p>
             </div>
+
+            {onOpenAdminModal && (
+              <button
+                onClick={() => onOpenAdminModal('donasi')}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-[#34D399] border border-emerald-500/40 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition self-start sm:self-auto cursor-pointer"
+                title="Buka Form Tambah Program Donasi Baru & Edit Campaign"
+              >
+                <PlusCircle className="w-4 h-4 text-[#34D399]" />
+                <span>+ Tambah & Kelola Program</span>
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -335,6 +364,19 @@ export const DonationSection: React.FC<DonationSectionProps> = ({ onOpenDonation
                           </span>
                         )}
                       </div>
+
+                      {onOpenAdminModal && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenAdminModal('donasi');
+                          }}
+                          className="absolute top-3 right-3 p-1.5 rounded-lg bg-[#1A202C]/80 hover:bg-[#1A202C] text-slate-200 hover:text-emerald-400 backdrop-blur-xs border border-slate-700 transition cursor-pointer"
+                          title="Edit Campaign Ini"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
 
                     {/* Campaign Content */}
@@ -374,7 +416,7 @@ export const DonationSection: React.FC<DonationSectionProps> = ({ onOpenDonation
                   </div>
 
                   {/* Card CTA */}
-                  <div className="p-4 pt-0">
+                  <div className="p-4 pt-0 space-y-2">
                     <button
                       onClick={() => onOpenDonationModal(camp.id)}
                       className="w-full py-2.5 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs transition flex items-center justify-center space-x-1.5 shadow-sm active:scale-98 cursor-pointer"

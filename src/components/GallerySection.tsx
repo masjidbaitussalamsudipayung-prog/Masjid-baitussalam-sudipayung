@@ -8,7 +8,9 @@ import {
   Share2,
   Download,
   Filter,
-  Sparkles
+  Sparkles,
+  PlusCircle,
+  Edit3
 } from 'lucide-react';
 import { useMosque } from '../context/MosqueContext';
 import { PhotoGalleryItem } from '../types';
@@ -24,7 +26,11 @@ const CATEGORIES = [
   'Pembangunan & Gotong Royong',
 ];
 
-export const GallerySection: React.FC = () => {
+interface GallerySectionProps {
+  onOpenAdminModal?: (tab?: any) => void;
+}
+
+export const GallerySection: React.FC<GallerySectionProps> = ({ onOpenAdminModal }) => {
   const { gallery, likePhoto } = useMosque();
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
   const [activePhoto, setActivePhoto] = useState<PhotoGalleryItem | null>(null);
@@ -59,21 +65,34 @@ export const GallerySection: React.FC = () => {
             </p>
           </div>
 
-          {/* Category Filter Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
-            {CATEGORIES.map((cat) => (
+          {/* Actions & Category Filter Chips */}
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenAdminModal && (
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[#059669] text-white shadow-xs'
-                    : 'bg-white text-[#4A5568] border border-[#CBD5E0] hover:bg-[#F8FAFC]'
-                }`}
+                onClick={() => onOpenAdminModal('gallery')}
+                className="px-3.5 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs flex items-center space-x-1.5 transition cursor-pointer"
+                title="Buka Form Upload Foto & Kelola Galeri"
               >
-                {cat}
+                <PlusCircle className="w-4 h-4" />
+                <span>+ Upload / Edit Foto</span>
               </button>
-            ))}
+            )}
+
+            <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-[#059669] text-white shadow-xs'
+                      : 'bg-white text-[#4A5568] border border-[#CBD5E0] hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -123,12 +142,25 @@ export const GallerySection: React.FC = () => {
                   </div>
 
                   <div className="flex items-center space-x-2">
+                    {onOpenAdminModal && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenAdminModal('gallery');
+                        }}
+                        className="p-1 rounded-lg hover:bg-[#F8FAFC] text-[#A0AEC0] hover:text-[#059669] transition cursor-pointer"
+                        title="Kelola & Edit Foto"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         likePhoto(item.id);
                       }}
-                      className="flex items-center space-x-1 text-[#4A5568] hover:text-[#B91C1C] transition px-2 py-1 rounded-lg hover:bg-rose-50"
+                      className="flex items-center space-x-1 text-[#4A5568] hover:text-[#B91C1C] transition px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer"
                       title="Suka Foto Ini"
                     >
                       <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
@@ -140,7 +172,7 @@ export const GallerySection: React.FC = () => {
                         e.stopPropagation();
                         handleSharePhoto(item);
                       }}
-                      className="p-1 rounded-lg hover:bg-[#F8FAFC] text-[#A0AEC0] hover:text-[#1A202C]"
+                      className="p-1 rounded-lg hover:bg-[#F8FAFC] text-[#A0AEC0] hover:text-[#1A202C] transition cursor-pointer"
                       title="Bagikan"
                     >
                       <Share2 className="w-3.5 h-3.5" />

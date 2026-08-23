@@ -12,7 +12,9 @@ import {
   Sparkles,
   PhoneCall,
   Clock,
-  ShieldCheck
+  ShieldCheck,
+  PlusCircle,
+  Edit3
 } from 'lucide-react';
 import { useMosque } from '../context/MosqueContext';
 import { BROADCAST_TEMPLATES } from '../data/initialData';
@@ -87,6 +89,17 @@ export const SocialAndNotificationSection: React.FC<SocialAndNotificationSection
               Integrasi media sosial resmi serta generator pesan broadcast otomatis untuk kemudahan koordinasi DKM dan warga.
             </p>
           </div>
+
+          {onOpenAdminBroadcast && (
+            <button
+              onClick={onOpenAdminBroadcast}
+              className="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-xs flex items-center space-x-2 transition self-start md:self-auto shrink-0 cursor-pointer"
+              title="Buka Form Tambah Pengumuman & Kelola Siaran Informasi"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>+ Buat & Edit Pengumuman</span>
+            </button>
+          )}
         </div>
 
         {/* 2-Column Grid: Social Media Channels & Automated Broadcast Generator */}
